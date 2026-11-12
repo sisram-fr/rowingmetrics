@@ -1,0 +1,33 @@
+<!-- Langue par défaut (anglais). Les traductions sont dans resources-<langue>/strings/strings.xml -->
+<strings>
+    <string id="AppName">RowMetrics</string>
+
+    <!-- On-screen labels -->
+    <string id="LabelTime">TIME</string>
+    <string id="LabelRate">STROKES/MIN</string>
+    <string id="LabelHr">HR</string>
+    <string id="LabelStrokes">STROKES</string>
+    <string id="LabelAvgRate">AVG</string>
+    <string id="LabelStart">START</string>
+    <string id="LabelPaused">PAUSED</string>
+    <string id="LabelCalories">KCAL</string>
+
+    <!-- Settings -->
+    <string id="SettingSensitivityTitle">Stroke detection sensitivity</string>
+    <string id="SensLow">Low</string>
+    <string id="SensNormal">Normal</string>
+    <string id="SensHigh">High</string>
+
+    <!-- Menu pause -->
+    <string id="MenuResume">Resume</string>
+    <string id="MenuSave">Save</string>
+    <string id="MenuDiscard">Discard</string>
+    <string id="ConfirmDiscard">Discard this workout?</string>
+
+    <!-- FIT fields (Garmin Connect) -->
+    <string id="FitStrokeRate">Stroke rate</string>
+    <string id="FitTotalStrokes">Total strokes</string>
+    <string id="FitLapStrokes">Lap strokes</string>
+    <string id="UnitSpm">spm</string>
+    <string id="UnitStrokes">strokes</string>
+</strings>

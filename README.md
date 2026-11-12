@@ -1,0 +1,138 @@
+# RowMetrics
+
+**App Garmin Connect IQ pour le rameur d'intérieur — sans capteur ni connexion au rameur.**
+
+RowMetrics détecte chaque coup d'aviron grâce à l'accéléromètre de la montre et enregistre
+une séance « aviron en salle » dans Garmin Connect, avec cadence, total de coups et coups par tour.
+Conçue pour la Descent Mk3i, elle tourne aussi sur d'autres montres récentes (fēnix, epix,
+Forerunner, Venu, vívoactive).
+
+<p align="center">
+  <img src="store/screenshot-fr-descentmk351mm.png" alt="RowMetrics sur une Descent Mk3 51 mm" width="280">
+</p>
+
+## Fonctionnalités
+
+- **Cadence** (coups/min) en grand, mise à jour à chaque coup
+- **Temps** d'entraînement, **fréquence cardiaque** colorée selon la zone, **calories**
+- **Total de coups** et **cadence moyenne** (temps de repos exclus)
+- **Tours** manuels (bouton BACK), avec le nombre de coups par tour dans le fichier FIT
+- Séance enregistrée comme *aviron en salle* et synchronisée avec Garmin Connect
+- Réglage de **sensibilité de détection** (Faible / Normale / Élevée)
+- Interface en **français** et en **anglais** (selon la langue de la montre)
+
+> Sans connexion au rameur, la distance, l'allure aux 500 m et la puissance ne sont pas disponibles.
+
+## Pourquoi une app d'activité ?
+
+Les montres Garmin ne transmettent pas leur nombre de coups d'aviron aux apps Connect IQ
+(`Activity.Info` n'a pas de champ pour l'aviron, et `currentCadence` reste vide pendant
+l'activité Rameur sur la Mk3i). Un simple champ de données ne peut donc pas les afficher.
+RowMetrics est une **watch-app** : elle lit elle-même l'accéléromètre (25 mesures/s),
+détecte les coups et enregistre sa propre séance.
+
+| Donnée | Source |
+|---|---|
+| Coups/min | `StrokeDetector` : moyenne des 4 derniers intervalles entre coups |
+| Coups totaux (et coups par tour dans le FIT) | `StrokeDetector`, comptés seulement pendant l'enregistrement |
+| Cadence moyenne | moyenne des secondes enregistrées où l'on rame (repos exclus) |
+| FC (couleur selon la zone), kcal, temps | séance `ActivityRecording` + zones FC du profil |
+
+### Détection des coups (`source/StrokeDetector.mc`)
+
+1. Chaque axe est filtré : passe-bas ~4 Hz, puis la gravité est retirée (moyenne lente ~0,15 Hz).
+2. On suit l'axe qui bouge le plus : celui du va-et-vient des mains, quelle que soit
+   l'orientation de la montre.
+3. Un coup = passage sous −seuil puis au-dessus de +seuil, au moins 1 s après le précédent.
+   Le seuil s'adapte à l'amplitude du geste.
+4. Un mouvement isolé ne compte pas : un coup n'est validé que si un autre suit dans les 6 s.
+
+Un prototype Python de l'algorithme a été testé sur des signaux simulés (18 à 40 coups/min,
+orientations et amplitudes variées, repos, gestes parasites) : au plus 1 coup d'écart sur 2 min,
+aucun faux coup au repos. **Il reste à le valider sur de vraies séances.**
+
+## Utilisation sur la montre
+
+| Bouton | Avant le départ | Pendant la séance | En pause |
+|---|---|---|---|
+| START | démarrer | pause + menu | reprendre |
+| BACK | quitter l'app | nouveau tour | menu |
+
+Menu de pause : **Reprendre**, **Enregistrer** (sauvegarde puis ferme l'app),
+**Supprimer** (avec confirmation). Si l'app est fermée en cours de séance, la séance est enregistrée.
+
+Si le compte de coups est faux, régler **Sensibilité de détection**
+(Garmin Connect → Appareils → Apps Connect IQ → RowMetrics → Paramètres) :
+- trop de coups (gestes parasites comptés) → `Faible` ;
+- coups manqués (geste ample mais lent, montre serrée) → `Élevée`.
+
+## Structure du projet
+
+```
+source/
+  RowingApp.mc        point d'entrée de l'app
+  RowingView.mc       écran de séance (mise en page adaptée à chaque montre)
+  RowingDelegate.mc   boutons et menu de pause
+  RowingSession.mc    enregistrement de la séance, tours, champs FIT
+  StrokeDetector.mc   détection des coups à partir de l'accéléromètre
+resources/            chaînes (anglais), icône, paramètres, champs FIT
+resources-fre/        chaînes en français
+store/                descriptions, icônes, images et captures pour le Connect IQ Store
+manifest.xml          montres ciblées, permissions, langues
+monkey.jungle         configuration de compilation
+```
+
+## Développement
+
+### Prérequis (Windows, macOS ou Linux)
+
+1. **SDK Manager Connect IQ** : https://developer.garmin.com/connect-iq/sdk/ —
+   télécharger le dernier SDK et les profils des montres listées dans `manifest.xml`.
+2. **VS Code** avec l'extension **Monkey C** (Garmin).
+3. Une **clé développeur** : palette de commandes → `Monkey C: Generate a Developer Key`,
+   puis renseigner son chemin dans le réglage VS Code `monkeyC.developerKeyPath`.
+
+> ⚠️ La clé développeur (`developer_key`) n'est **pas versionnée** (voir `.gitignore`).
+> Gardez-en une copie de sauvegarde : les mises à jour publiées sur le Store doivent être
+> signées avec la même clé que la première version.
+
+### Compiler et tester
+
+- **Simulateur** : `F5` (ou `Monkey C: Run`), puis choisir par ex. `descentmk351mm`.
+  Le simulateur ne peut pas imiter un geste de rameur : il sert à vérifier l'affichage,
+  les boutons et les menus.
+- **En ligne de commande** :
+  ```
+  monkeyc -f monkey.jungle -d descentmk351mm -o bin/RowMetrics.prg -y developer_key
+  ```
+- **Sur la montre** : brancher la montre en USB et copier `bin/RowMetrics.prg` dans
+  `GARMIN\APPS\`. RowMetrics apparaît ensuite dans la liste des activités.
+  Faire une séance en comptant ses coups, avec des changements de cadence, une pause
+  et quelques gestes parasites, puis comparer avec le total affiché.
+
+### Publier sur le Connect IQ Store
+
+1. Générer le paquet pour toutes les montres du manifest :
+   ```
+   monkeyc -e -r -f monkey.jungle -o bin/RowMetrics.iq -y developer_key
+   ```
+   (ou `Monkey C: Export Project` dans VS Code).
+2. Le déposer sur https://apps.garmin.com/developer (**Upload an App**), éventuellement
+   d'abord en **Beta App** pour le tester via Garmin Connect.
+3. Remplir la fiche avec le contenu de `store/` (descriptions, icônes, image principale, captures).
+
+## Langues
+
+La langue suit celle réglée sur la montre :
+- `resources/strings/strings.xml` : anglais, utilisé par défaut pour toute langue sans traduction ;
+- `resources-fre/strings/strings.xml` : français.
+
+Pour ajouter une langue : copier le fichier anglais dans `resources-<code>/strings/`
+(par ex. `resources-deu`, `resources-spa`, `resources-ita`), le traduire, et ajouter
+`<iq:language><code></iq:language>` dans `manifest.xml`.
+
+## Montres compatibles
+
+`manifest.xml` cible la Descent Mk3 (43/51 mm) ainsi que fēnix 7 / 7S / 7X / 7 Pro, fēnix 8 47 mm,
+epix 2 / 2 Pro 47 mm, Forerunner 265 / 965, Venu 3 et vívoactive 5 — toutes capables de lire
+l'accéléromètre en continu (API Connect IQ 3.4 minimum).

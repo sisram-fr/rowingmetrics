@@ -1,0 +1,9 @@
+<settings>
+    <setting propertyKey="@Properties.sensitivity" title="@Strings.SettingSensitivityTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SensLow</listEntry>
+            <listEntry value="1">@Strings.SensNormal</listEntry>
+            <listEntry value="2">@Strings.SensHigh</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

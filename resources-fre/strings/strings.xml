@@ -1,0 +1,32 @@
+<strings>
+    <string id="AppName">RowMetrics</string>
+
+    <!-- Libellés à l'écran -->
+    <string id="LabelTime">TEMPS</string>
+    <string id="LabelRate">COUPS/MIN</string>
+    <string id="LabelHr">FC</string>
+    <string id="LabelStrokes">COUPS</string>
+    <string id="LabelAvgRate">MOY</string>
+    <string id="LabelStart">START</string>
+    <string id="LabelPaused">PAUSE</string>
+    <string id="LabelCalories">KCAL</string>
+
+    <!-- Paramètres -->
+    <string id="SettingSensitivityTitle">Sensibilité de détection</string>
+    <string id="SensLow">Faible</string>
+    <string id="SensNormal">Normale</string>
+    <string id="SensHigh">Élevée</string>
+
+    <!-- Menu pause -->
+    <string id="MenuResume">Reprendre</string>
+    <string id="MenuSave">Enregistrer</string>
+    <string id="MenuDiscard">Supprimer</string>
+    <string id="ConfirmDiscard">Supprimer la séance ?</string>
+
+    <!-- Champs FIT (Garmin Connect) -->
+    <string id="FitStrokeRate">Cadence de coups</string>
+    <string id="FitTotalStrokes">Coups totaux</string>
+    <string id="FitLapStrokes">Coups du tour</string>
+    <string id="UnitSpm">cpm</string>
+    <string id="UnitStrokes">coups</string>
+</strings>

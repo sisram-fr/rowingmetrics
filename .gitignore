@@ -1,0 +1,16 @@
+# Sorties de compilation Connect IQ
+bin/
+*.prg
+*.iq
+
+# Clé développeur : ne JAMAIS la publier
+developer_key
+*.der
+*.pem
+
+# Éditeur / système
+.vscode/
+*.code-workspace
+Thumbs.db
+Desktop.ini
+.DS_Store

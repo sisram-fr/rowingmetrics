@@ -1,0 +1,4 @@
+<properties>
+    <!-- Sensibilité de la détection des coups : 0 = faible, 1 = normale, 2 = élevée -->
+    <property id="sensitivity" type="number">1</property>
+</properties>
