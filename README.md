@@ -133,6 +133,18 @@ Pour ajouter une langue : copier le fichier anglais dans `resources-<code>/strin
 
 ## Montres compatibles
 
-`manifest.xml` cible la Descent Mk3 (43/51 mm) ainsi que fēnix 7 / 7S / 7X / 7 Pro, fēnix 8 47 mm,
-epix 2 / 2 Pro 47 mm, Forerunner 265 / 965, Venu 3 et vívoactive 5 — toutes capables de lire
-l'accéléromètre en continu (API Connect IQ 3.4 minimum).
+`manifest.xml` cible les montres à écran rond capables de lire l'accéléromètre en continu
+(Connect IQ 5 ou plus) :
+
+- **Descent** Mk3 (43/51 mm), G2
+- **fēnix** 7 / 7S / 7X (et Pro, Pro sans Wi-Fi), 8 (43/47 mm, Pro, Solar 47/51 mm), fēnix E,
+  9 (43/47 mm, Pro 43/47/51 mm, Pro Solar 47/51 mm)
+- **epix** 2, 2 Pro (42/47/51 mm) ; **enduro** 3 / 4 ; **MARQ** 2 / 2 Aviator / 3
+- **Forerunner** 165 / 165 Music, 170 / 170 Music, 255 / 255S (et Music), 265 / 265S,
+  570 (42/47 mm), 70, 955, 965, 970
+- **Venu** 2 / 2 Plus / 2S, 3 / 3S, 4 (41/45 mm) ; **vívoactive** 5 / 6
+- **Instinct** 3 AMOLED (45/50 mm), Instinct Crossover AMOLED ; **D2** Mach 1 / Mach 2 / Mach 2 Pro / Air X10
+
+Les montres Connect IQ 3.x (fēnix 6, Enduro, MARQ 1re génération, Descent Mk2, Instinct 2,
+Forerunner 945 LTE / 55) ne sont pas supportées : leur machine virtuelle limite une méthode à
+9 paramètres, et `RowingView.drawRow` en prend 10.
