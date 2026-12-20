@@ -1,4 +1,6 @@
 <properties>
     <!-- Sensibilité de la détection des coups : 0 = faible, 1 = normale, 2 = élevée -->
     <property id="sensitivity" type="number">1</property>
+    <!-- Type de séance : 0 = aviron en salle, 1 = cardio (pas de comptage de coups par la montre) -->
+    <property id="activityType" type="number">0</property>
 </properties>

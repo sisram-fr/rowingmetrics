@@ -7,7 +7,7 @@ import Toybox.WatchUi;
 
 // Écran principal de la séance.
 //   [icône TEMPS]        libellé (START avant le départ, PAUSE en pause)
-//   12:34                temps
+//   12:34                temps (avant le départ : type de séance, AVIRON ou CARDIO)
 //   [icône COUPS/MIN]    libellé
 //   28                   cadence (grande police)
 //   [FC]    | [COUPS]    grille 2 x 2
@@ -48,6 +48,8 @@ class RowingView extends WatchUi.View {
     hidden var _lblStrokes as String;
     hidden var _lblAvg as String;
     hidden var _lblKcal as String;
+    hidden var _typeRowing as String;
+    hidden var _typeCardio as String;
 
     function initialize(session as RowingSession) {
         View.initialize();
@@ -81,6 +83,8 @@ class RowingView extends WatchUi.View {
         _lblStrokes = WatchUi.loadResource(Rez.Strings.LabelStrokes) as String;
         _lblAvg = WatchUi.loadResource(Rez.Strings.LabelAvgRate) as String;
         _lblKcal = WatchUi.loadResource(Rez.Strings.LabelCalories) as String;
+        _typeRowing = WatchUi.loadResource(Rez.Strings.TypeShortRowing) as String;
+        _typeCardio = WatchUi.loadResource(Rez.Strings.TypeShortCardio) as String;
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -125,7 +129,13 @@ class RowingView extends WatchUi.View {
         }
         drawLabel(dc, cx, y, y + lblH, rowWidth(dc, y, y + lblH) * 0.9, ICON_TIME, timeLbl, timeCol, timeCol);
         y += lblH;
-        drawValue(dc, cx, y, y + valH, rowWidth(dc, y, y + valH) * 0.9, formatTime(_s.timerMs()), valF, fg);
+        if (_s.state == _s.STATE_IDLE) {
+            // Avant le départ, le temps (0:00) est remplacé par le type de séance.
+            var typeTxt = (_s.activityType() == _s.TYPE_CARDIO) ? _typeCardio : _typeRowing;
+            drawValue(dc, cx, y, y + valH, rowWidth(dc, y, y + valH) * 0.9, typeTxt, Graphics.FONT_MEDIUM, COLOR_LABEL);
+        } else {
+            drawValue(dc, cx, y, y + valH, rowWidth(dc, y, y + valH) * 0.9, formatTime(_s.timerMs()), valF, fg);
+        }
         y += valH;
 
         // Cadence instantanée

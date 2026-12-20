@@ -16,6 +16,16 @@
     <string id="SensLow">Faible</string>
     <string id="SensNormal">Normale</string>
     <string id="SensHigh">Élevée</string>
+    <string id="SettingActivityTypeTitle">Type de séance (Cardio : la montre ne compte pas les coups de son côté, Garmin Connect affiche les chiffres de RowMetrics)</string>
+
+    <!-- Type de séance -->
+    <string id="TypeTitle">Type de séance</string>
+    <string id="TypeRowing">Aviron en salle</string>
+    <string id="TypeRowingSub">Montre peut se tromper</string>
+    <string id="TypeCardio">Cardio</string>
+    <string id="TypeCardioSub">Stats exactes</string>
+    <string id="TypeShortRowing">AVIRON</string>
+    <string id="TypeShortCardio">CARDIO</string>
 
     <!-- Menu pause -->
     <string id="MenuResume">Reprendre</string>

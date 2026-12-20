@@ -17,7 +17,7 @@ Forerunner, Venu, vívoactive).
 - **Temps** d'entraînement, **fréquence cardiaque** colorée selon la zone, **calories**
 - **Total de coups** et **cadence moyenne** (temps de repos exclus)
 - **Tours** manuels (bouton BACK), avec le nombre de coups par tour dans le fichier FIT
-- Séance enregistrée comme *aviron en salle* et synchronisée avec Garmin Connect
+- Séance enregistrée comme *aviron en salle* ou *cardio* (au choix) et synchronisée avec Garmin Connect
 - Réglage de **sensibilité de détection** (Faible / Normale / Élevée)
 - Interface en **français** et en **anglais** (selon la langue de la montre)
 
@@ -57,6 +57,7 @@ aucun faux coup au repos. **Il reste à le valider sur de vraies séances.**
 |---|---|---|---|
 | START | démarrer | pause + menu | reprendre |
 | BACK | quitter l'app | nouveau tour | menu |
+| MENU (appui long UP) | type de séance | — | — |
 
 Menu de pause : **Reprendre**, **Enregistrer** (sauvegarde puis ferme l'app),
 **Supprimer** (avec confirmation). Si l'app est fermée en cours de séance, la séance est enregistrée.
@@ -65,6 +66,19 @@ Si le compte de coups est faux, régler **Sensibilité de détection**
 (Garmin Connect → Appareils → Apps Connect IQ → RowMetrics → Paramètres) :
 - trop de coups (gestes parasites comptés) → `Faible` ;
 - coups manqués (geste ample mais lent, montre serrée) → `Élevée`.
+
+### Type de séance
+
+Au premier lancement, l'app demande le type de séance. Il est affiché ensuite sur l'écran
+de départ et se change avant le départ avec **MENU** (appui long sur UP), ou dans les paramètres :
+
+- **Aviron en salle** (par défaut) : la séance apparaît comme *Indoor Rowing* dans Garmin Connect.
+  Mais la montre lance alors **sa propre détection des coups** en parallèle, et Garmin Connect
+  affiche ses valeurs (coups totaux, cadence moyenne, graphique de cadence) à la place de celles
+  de RowMetrics. Sur les firmwares récents (19.23 et après), ce comptage est souvent faux.
+  Les valeurs de RowMetrics restent dans la séance, dans les champs de l'app (graphique bleu).
+- **Cardio** : la montre ne compte rien de son côté ; seules les valeurs de RowMetrics sont enregistrées.
+  La séance n'apparaît plus comme de l'aviron (le type peut être changé dans Garmin Connect).
 
 ## Structure du projet
 

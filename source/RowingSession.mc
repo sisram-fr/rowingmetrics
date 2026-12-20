@@ -21,6 +21,12 @@ class RowingSession {
     const FIT_LAP_STROKES = 2;
     const FIT_NATIVE_CADENCE = 4;   // champ « cadence » natif du message record
 
+    // Type de séance (propriété activityType). En « aviron en salle », le firmware compte
+    // aussi les coups et ses valeurs remplacent les nôtres dans Garmin Connect ; en « cardio »,
+    // il ne compte rien et seules les valeurs de RowMetrics sont enregistrées.
+    const TYPE_ROWING = 0;
+    const TYPE_CARDIO = 1;
+
     var state as Number = STATE_IDLE;
     var totalStrokes as Number = 0;
     var lapStrokes as Number = 0;
@@ -104,10 +110,11 @@ class RowingSession {
 
     function start() as Void {
         if (_session == null) {
+            var cardio = activityType() == TYPE_CARDIO;
             var session = ActivityRecording.createSession({
                 :name => "RowMetrics",
-                :sport => Activity.SPORT_ROWING,
-                :subSport => Activity.SUB_SPORT_INDOOR_ROWING
+                :sport => cardio ? Activity.SPORT_TRAINING : Activity.SPORT_ROWING,
+                :subSport => cardio ? Activity.SUB_SPORT_CARDIO_TRAINING : Activity.SUB_SPORT_INDOOR_ROWING
             });
             _fitRate = session.createField("stroke_rate", FIT_STROKE_RATE, FitContributor.DATA_TYPE_UINT8,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "spm", :nativeNum => FIT_NATIVE_CADENCE});
@@ -225,6 +232,17 @@ class RowingSession {
         } catch (e) {
         }
         return 1;
+    }
+
+    function activityType() as Number {
+        try {
+            var v = Properties.getValue("activityType");
+            if (v instanceof Number) {
+                return v;
+            }
+        } catch (e) {
+        }
+        return TYPE_ROWING;
     }
 
     hidden function vibrate(ms as Number) as Void {

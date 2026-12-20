@@ -5,6 +5,7 @@ import Toybox.WatchUi;
 // Boutons, selon les conventions des activités Garmin :
 //  - START  : démarrer / mettre en pause / reprendre
 //  - BACK   : nouveau tour pendant l'enregistrement, menu en pause, quitter avant le départ
+//  - MENU   : (appui long sur UP) choix du type de séance, avant le départ seulement
 class RowingDelegate extends WatchUi.BehaviorDelegate {
 
     hidden var _s as RowingSession;
@@ -38,6 +39,14 @@ class RowingDelegate extends WatchUi.BehaviorDelegate {
             return true;
         }
         return false;   // avant le départ : quitte l'app
+    }
+
+    function onMenu() as Boolean {
+        if (_s.state == _s.STATE_IDLE) {
+            WatchUi.pushView(buildActivityTypeMenu(), new ActivityTypeDelegate(_s, false), WatchUi.SLIDE_UP);
+            return true;
+        }
+        return false;
     }
 }
 

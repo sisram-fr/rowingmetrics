@@ -17,6 +17,16 @@
     <string id="SensLow">Low</string>
     <string id="SensNormal">Normal</string>
     <string id="SensHigh">High</string>
+    <string id="SettingActivityTypeTitle">Activity type (Cardio: the watch does not count strokes on its own, Garmin Connect shows RowMetrics' figures)</string>
+
+    <!-- Activity type -->
+    <string id="TypeTitle">Activity type</string>
+    <string id="TypeRowing">Indoor rowing</string>
+    <string id="TypeRowingSub">Watch may miscount</string>
+    <string id="TypeCardio">Cardio</string>
+    <string id="TypeCardioSub">Accurate stats</string>
+    <string id="TypeShortRowing">ROWING</string>
+    <string id="TypeShortCardio">CARDIO</string>
 
     <!-- Menu pause -->
     <string id="MenuResume">Resume</string>

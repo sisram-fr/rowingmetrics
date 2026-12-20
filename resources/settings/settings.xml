@@ -6,4 +6,10 @@
             <listEntry value="2">@Strings.SensHigh</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.activityType" title="@Strings.SettingActivityTypeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TypeRowing</listEntry>
+            <listEntry value="1">@Strings.TypeCardio</listEntry>
+        </settingConfig>
+    </setting>
 </settings>
