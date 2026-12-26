@@ -1,0 +1,78 @@
+# CI: lint, then a strict build of the store package (every watch of manifest.xml).
+# Also run by build_and_release.yml before a release.
+# Secrets: GARMIN_USERNAME / GARMIN_PASSWORD (Garmin developer account, to download the SDK).
+# Pull requests from a fork get no secrets: their build step is skipped, the lint still runs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      GARMIN_USERNAME:
+        required: false
+      GARMIN_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  SDK_VERSION: 9.3.0
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Check manifest, XML and translations
+        run: python .github/scripts/check_project.py
+
+  build:
+    name: Build
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check Garmin credentials
+        id: creds
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+        run: |
+          if [ -n "$GARMIN_USERNAME" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No GARMIN_USERNAME secret (pull request from a fork?): build skipped."
+          fi
+
+      - name: Set up Connect IQ SDK
+        if: steps.creds.outputs.ok == 'true'
+        uses: ./.github/actions/setup-connectiq
+        with:
+          sdk-version: ${{ env.SDK_VERSION }}
+          garmin-username: ${{ secrets.GARMIN_USERNAME }}
+          garmin-password: ${{ secrets.GARMIN_PASSWORD }}
+
+      # A throwaway key: this build only checks the code. Releases are signed with DEVELOPER_KEY.
+      - name: Generate a throwaway signing key
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          openssl genrsa -out "$RUNNER_TEMP/key.pem" 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/key.der" -nocrypt
+
+      # -l 3: strict type checking (the Monkey C lint); any error fails the build.
+      - name: Build store package (all watches, strict type check)
+        if: steps.creds.outputs.ok == 'true'
+        run: monkeyc -e -r -l 3 -w -f monkey.jungle -o "bin/RowMetrics.iq" -y "$RUNNER_TEMP/key.der"

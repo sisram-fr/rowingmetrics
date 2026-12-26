@@ -1,5 +1,7 @@
 # RowMetrics
 
+[![CI](https://github.com/sisram-fr/rowingmetrics/actions/workflows/ci.yml/badge.svg)](https://github.com/sisram-fr/rowingmetrics/actions/workflows/ci.yml)
+
 **App Garmin Connect IQ pour le rameur d'intérieur — sans capteur ni connexion au rameur.**
 
 RowMetrics détecte chaque coup d'aviron grâce à l'accéléromètre de la montre et enregistre
@@ -167,5 +169,6 @@ Forerunner 945 LTE / 55) ne sont pas supportées : leur machine virtuelle limite
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE). Copyright 2026 sqidram.
+See also [NOTICE.md](NOTICE.md), [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) and the [changelog](CHANGELOG.md).
 
 Garmin, Connect IQ, Descent, fēnix, epix, Forerunner and the other watch names are trademarks of Garmin Ltd. or its subsidiaries. This project is independent and is not affiliated with or endorsed by Garmin.

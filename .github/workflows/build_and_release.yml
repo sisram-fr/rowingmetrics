@@ -1,0 +1,84 @@
+# Publishes a release when a v* tag is pushed (v1.2.0, or v1.3.0-rc.1 for a pre-release).
+# 1. The whole CI (ci.yml) must pass first.
+# 2. The tag must match the version of manifest.xml, and CHANGELOG.md must have a "## [<version>]" section,
+#    which becomes the release text.
+# 3. The store package (.iq) is built, signed with the DEVELOPER_KEY secret (the key of the Connect IQ
+#    Store app, base64-encoded), and published on the Releases page, ready to upload to the Store.
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  checks:
+    name: CI checks
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  build-and-release:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SDK_VERSION: 9.3.0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check the tag against manifest.xml
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          base="${version%%-*}"
+          expected="$(python3 .github/scripts/check_project.py --version)"
+          if [ "$base" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the manifest.xml version ($expected): raise the version or fix the tag."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          if [ "$version" != "$base" ]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Release notes from CHANGELOG.md
+        run: bash .github/scripts/release_notes.sh "${{ steps.version.outputs.base }}" > release_notes.md
+
+      - name: Set up Connect IQ SDK
+        uses: ./.github/actions/setup-connectiq
+        with:
+          sdk-version: ${{ env.SDK_VERSION }}
+          garmin-username: ${{ secrets.GARMIN_USERNAME }}
+          garmin-password: ${{ secrets.GARMIN_PASSWORD }}
+
+      - name: Write the signing key
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+        run: |
+          if [ -z "$DEVELOPER_KEY" ]; then
+            echo "::error::Set the DEVELOPER_KEY secret (base64 of the developer_key.der that signs the Store app)."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$DEVELOPER_KEY" | base64 -d > "$RUNNER_TEMP/developer_key.der"
+
+      - name: Build signed store package
+        run: monkeyc -e -r -l 3 -w -f monkey.jungle -o "RowMetrics-${{ steps.version.outputs.version }}.iq" -y "$RUNNER_TEMP/developer_key.der"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/developer_key.der"
+
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body_path: release_notes.md
+          prerelease: ${{ steps.version.outputs.prerelease }}
+          files: |
+            RowMetrics-${{ steps.version.outputs.version }}.iq
+            LICENSE
+            NOTICE.md
+            THIRD-PARTY-LICENSES.md
