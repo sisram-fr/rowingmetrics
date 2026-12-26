@@ -162,3 +162,10 @@ Pour ajouter une langue : copier le fichier anglais dans `resources-<code>/strin
 Les montres Connect IQ 3.x (fēnix 6, Enduro, MARQ 1re génération, Descent Mk2, Instinct 2,
 Forerunner 945 LTE / 55) ne sont pas supportées : leur machine virtuelle limite une méthode à
 9 paramètres, et `RowingView.drawRow` en prend 10.
+
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). Copyright 2026 sqidram.
+
+Garmin, Connect IQ, Descent, fēnix, epix, Forerunner and the other watch names are trademarks of Garmin Ltd. or its subsidiaries. This project is independent and is not affiliated with or endorsed by Garmin.
