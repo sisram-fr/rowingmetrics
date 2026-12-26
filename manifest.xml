@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="a52a84a4-788e-476d-ac93-41382277bf39" type="watch-app" name="@Strings.AppName" entry="RowingApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.4.0">
+    <iq:application id="a52a84a4-788e-476d-ac93-41382277bf39" type="watch-app" name="@Strings.AppName" entry="RowingApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.4.0" version="1.1.1">
         <iq:products>
             <iq:product id="descentmk343mm"/>
             <iq:product id="descentmk351mm"/>

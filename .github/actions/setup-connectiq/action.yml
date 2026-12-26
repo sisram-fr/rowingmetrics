@@ -1,0 +1,61 @@
+# Installs the Connect IQ SDK and the device files of every watch listed in manifest.xml,
+# with lindell/connect-iq-sdk-manager-cli (pinned version, checked against its SHA-256).
+# Needs a Garmin developer account: GARMIN_USERNAME / GARMIN_PASSWORD repository secrets
+# (an account without two-factor authentication).
+name: Set up Connect IQ SDK
+description: Install the Connect IQ SDK, accept its license and download the target devices.
+
+inputs:
+  sdk-version:
+    description: Connect IQ SDK version.
+    required: true
+  manifest:
+    description: Manifest listing the target devices.
+    default: manifest.xml
+  garmin-username:
+    description: Garmin developer account e-mail.
+    required: true
+  garmin-password:
+    description: Garmin developer account password.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install connect-iq-sdk-manager
+      shell: bash
+      env:
+        CLI_VERSION: 0.8.4
+        CLI_SHA256: 5d57b8f9cfcd02d3b3f48e19d6daca0480e4c6f627926f15d8617ef8a6f57e0b
+      run: |
+        archive="connect-iq-sdk-manager-cli_${CLI_VERSION}_Linux_x86_64.tar.gz"
+        dir="$RUNNER_TEMP/ciq-cli"
+        mkdir -p "$dir"
+        curl -fsSL -o "$dir/$archive" \
+          "https://github.com/lindell/connect-iq-sdk-manager-cli/releases/download/v${CLI_VERSION}/${archive}"
+        echo "${CLI_SHA256}  $dir/$archive" | sha256sum -c -
+        tar -xzf "$dir/$archive" -C "$dir" connect-iq-sdk-manager
+        echo "$dir" >> "$GITHUB_PATH"
+
+    - name: Accept the SDK license and log in
+      shell: bash
+      env:
+        GARMIN_USERNAME: ${{ inputs.garmin-username }}
+        GARMIN_PASSWORD: ${{ inputs.garmin-password }}
+      run: |
+        if [ -z "$GARMIN_USERNAME" ] || [ -z "$GARMIN_PASSWORD" ]; then
+          echo "::error::Set the GARMIN_USERNAME and GARMIN_PASSWORD repository secrets."
+          exit 1
+        fi
+        connect-iq-sdk-manager agreement accept
+        connect-iq-sdk-manager login
+
+    - name: Download the SDK and the devices
+      shell: bash
+      env:
+        SDK_VERSION: ${{ inputs.sdk-version }}
+        MANIFEST: ${{ inputs.manifest }}
+      run: |
+        connect-iq-sdk-manager sdk set "$SDK_VERSION"
+        connect-iq-sdk-manager sdk current-path --bin >> "$GITHUB_PATH"
+        connect-iq-sdk-manager device download --manifest="$MANIFEST"
