@@ -136,3 +136,10 @@ Pour ajouter une langue : copier le fichier anglais dans `resources-<code>/strin
 `manifest.xml` cible la Descent Mk3 (43/51 mm) ainsi que fēnix 7 / 7S / 7X / 7 Pro, fēnix 8 47 mm,
 epix 2 / 2 Pro 47 mm, Forerunner 265 / 965, Venu 3 et vívoactive 5 — toutes capables de lire
 l'accéléromètre en continu (API Connect IQ 3.4 minimum).
+
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). Copyright 2026 sqidram.
+
+Garmin, Connect IQ, Descent, fēnix, epix, Forerunner and the other watch names are trademarks of Garmin Ltd. or its subsidiaries. This project is independent and is not affiliated with or endorsed by Garmin.
