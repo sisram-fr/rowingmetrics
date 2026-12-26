@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 ## [Unreleased]
 
 ### Added
+- Choice of activity type, "Indoor rowing" or "Cardio": asked on first launch, shown on the start screen, changed with MENU or in the app settings.
+  In "Indoor rowing" the watch also counts strokes and Garmin Connect shows its figures, often wrong since firmware 19.23; in "Cardio" only the RowMetrics figures are saved.
+- Store release notes (`store/whats-new.md`).
 - Apache 2.0 license, `NOTICE.md`, `THIRD-PARTY-LICENSES.md` and this changelog.
 - CI: lint and strict build for every watch on each push; signed store package attached to each GitHub release.
 
